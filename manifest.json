@@ -1,0 +1,24 @@
+{
+  "name": "Vuelta al Aneto — 55km +3630m",
+  "short_name": "Aneto 55K",
+  "description": "Plan de entrenamiento trail running Vuelta al Aneto 55km +3630m D+",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#2C1A0E",
+  "theme_color": "#2C1A0E",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

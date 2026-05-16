@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vuelta al Aneto">
+<meta name="theme-color" content="#2C1A0E">
+<link rel="manifest" href="manifest.json">
+<title>Vuelta al Aneto — 55km +3630m</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --earth: #2C1A0E; --bark: #3D2310; --bark2: #4A2C17; --pine: #1B3A2D;
+  --stone: #6B6B5A; --dust: #C4A882; --sand: #E8D5B0; --summit: #F5EDD8;
+  --sky: #7BA7BC; --accent: #D4541A; --accent2: #8FBC5A; --gold: #FFB432;
+  --purple: #A78BFA;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overflow:hidden; background:var(--earth); color:var(--sand); font-family:'Barlow',sans-serif; font-weight:300; }
+#app { display:flex; flex-direction:column; height:100%; max-width:480px; margin:0 auto; position:relative; }
+.screen { display:none; flex-direction:column; flex:1; overflow:hidden; }
+.screen.active { display:flex; }
+.scroll-area { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px; }
+.scroll-area::-webkit-scrollbar { width:0; }
+
+/* TOPBAR */
+.topbar { padding:calc(var(--safe-top) + 14px) 18px 12px; background:var(--bark); display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.topbar-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--summit); }
+.topbar-sub { font-size:11px; color:var(--stone); letter-spacing:1px; text-transform:uppercase; margin-top:1px; }
+.back-btn { background:none; border:none; color:var(--accent); font-size:22px; cursor:pointer; padding:4px; display:flex; align-items:center; }
+
+/* BOTTOM NAV */
+.bottomnav { display:flex; background:var(--bark); border-top:1px solid rgba(255,255,255,0.08); padding-bottom:var(--safe-bottom); flex-shrink:0; }
+.nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 4px; background:none; border:none; color:var(--stone); font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:color 0.2s; }
+.nav-btn.active { color:var(--accent); }
+.nav-btn .nav-icon { font-size:20px; line-height:1; }
+
+/* CARDS & SECTIONS */
+.section-title { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--dust); margin-bottom:12px; }
+.hero-card { background:linear-gradient(135deg,var(--pine) 0%,rgba(27,58,45,0.6) 100%); border:1px solid rgba(143,188,90,0.2); border-radius:4px; padding:20px; margin-bottom:16px; position:relative; overflow:hidden; }
+.hero-card::after { content:'⛰'; position:absolute; right:16px; top:50%; transform:translateY(-50%); font-size:56px; opacity:0.12; }
+.hero-label { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--accent2); margin-bottom:8px; }
+.hero-title { font-family:'Barlow Condensed',sans-serif; font-size:32px; font-weight:700; color:var(--summit); text-transform:uppercase; line-height:1; }
+.hero-sub { font-size:12px; color:var(--dust); margin-top:6px; }
+.progress-section { margin-top:16px; }
+.progress-row { display:flex; justify-content:space-between; font-size:11px; color:var(--dust); margin-bottom:6px; }
+.progress-track { height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); border-radius:3px; transition:width 0.5s ease; }
+.stats-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+.stat-mini { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:4px; padding:12px 10px; text-align:center; }
+.stat-mini-val { font-family:'Barlow Condensed',sans-serif; font-size:24px; font-weight:700; color:var(--accent); line-height:1; }
+.stat-mini-label { font-size:10px; color:var(--stone); text-transform:uppercase; letter-spacing:1px; margin-top:3px; }
+.countdown-card { background:linear-gradient(135deg,rgba(212,84,26,0.12),rgba(212,84,26,0.04)); border:1px solid rgba(212,84,26,0.2); border-radius:4px; padding:14px 16px; display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.countdown-num { font-family:'Barlow Condensed',sans-serif; font-size:48px; font-weight:900; color:var(--accent); line-height:1; }
+.countdown-label { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--dust); }
+.countdown-sub { font-size:11px; color:var(--stone); margin-top:2px; }
+
+/* WEEK SUMMARY */
+.week-summary-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:4px; padding:14px 16px; margin-bottom:10px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:14px; }
+.week-summary-card:active { transform:scale(0.98); }
+.week-summary-card.current { border-color:rgba(212,84,26,0.4); background:rgba(212,84,26,0.06); }
+.week-summary-card.completed { border-color:rgba(143,188,90,0.3); }
+.week-summary-card.locked { opacity:0.45; cursor:default; }
+.week-circle { width:44px; height:44px; border-radius:50%; border:2px solid rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:700; flex-shrink:0; color:var(--stone); }
+.week-circle.current { border-color:var(--accent); color:var(--accent); }
+.week-circle.completed { border-color:var(--accent2); background:rgba(143,188,90,0.1); color:var(--accent2); }
+.week-info { flex:1; min-width:0; }
+.week-name { font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:600; color:var(--summit); text-transform:uppercase; letter-spacing:0.5px; }
+.week-detail { font-size:11px; color:var(--stone); margin-top:2px; }
+.week-days-dots { display:flex; gap:4px; margin-top:6px; }
+.day-dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.15); }
+.day-dot.done { background:var(--accent2); border-color:var(--accent2); }
+.day-dot.bike-done { background:var(--purple); border-color:var(--purple); }
+.week-chevron { color:var(--stone); font-size:16px; flex-shrink:0; }
+.phase-tag { font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; padding:2px 8px; border-radius:2px; }
+.phase-base { background:rgba(27,58,45,0.8); color:var(--accent2); }
+.phase-build { background:rgba(212,84,26,0.2); color:var(--accent); }
+.phase-peak { background:rgba(212,84,26,0.35); color:#FF8A5C; }
+.phase-taper { background:rgba(123,167,188,0.2); color:var(--sky); }
+.phase-recover { background:rgba(107,107,90,0.2); color:var(--stone); }
+
+/* WEEK DETAIL */
+.week-header-card { background:linear-gradient(135deg,var(--bark2),var(--earth)); border:1px solid rgba(255,255,255,0.07); border-radius:4px; padding:16px; margin-bottom:16px; }
+.week-header-meta { display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; }
+.meta-chip { font-size:12px; color:var(--dust); display:flex; align-items:center; gap:4px; }
+.meta-chip strong { color:var(--summit); }
+.week-complete-banner { background:linear-gradient(135deg,rgba(143,188,90,0.15),rgba(143,188,90,0.05)); border:1px solid rgba(143,188,90,0.3); border-radius:4px; padding:14px 16px; text-align:center; margin-bottom:16px; display:none; }
+.week-complete-banner.show { display:block; }
+.wcb-title { font-family:'Barlow Condensed',sans-serif; font-size:20px; font-weight:700; color:var(--accent2); text-transform:uppercase; letter-spacing:1px; }
+.wcb-sub { font-size:12px; color:var(--dust); margin-top:4px; }
+
+/* SESSION CARDS */
+.session-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:4px; margin-bottom:12px; overflow:hidden; transition:all 0.2s; }
+.session-card.done { border-color:rgba(143,188,90,0.35); background:rgba(143,188,90,0.04); }
+.session-card.is-bike { border-color:rgba(167,139,250,0.3); background:rgba(167,139,250,0.04); }
+.session-header { display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; }
+.session-day-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--stone); width:70px; flex-shrink:0; }
+.session-info { flex:1; }
+.session-name { font-family:'Barlow Condensed',sans-serif; font-size:17px; font-weight:600; color:var(--summit); text-transform:uppercase; letter-spacing:0.5px; }
+.session-chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+.chip { font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:600; padding:2px 8px; letter-spacing:1px; }
+.chip-km { background:rgba(123,167,188,0.15); color:var(--sky); }
+.chip-d { background:rgba(212,84,26,0.15); color:var(--accent); }
+.chip-z { background:rgba(143,188,90,0.12); color:var(--accent2); }
+.check-btn { width:36px; height:36px; border-radius:50%; border:2px solid rgba(255,255,255,0.15); background:none; color:var(--stone); font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.2s; flex-shrink:0; }
+.check-btn.done { background:var(--accent2); border-color:var(--accent2); color:white; font-size:18px; }
+.check-btn:active { transform:scale(0.9); }
+
+/* SWAP BAR */
+.swap-bar { display:flex; gap:8px; padding:8px 16px; background:rgba(167,139,250,0.06); border-top:1px solid rgba(167,139,250,0.12); align-items:center; }
+.swap-btn { flex:1; padding:7px 6px; border-radius:3px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:var(--stone); font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; letter-spacing:1px; text-transform:uppercase; cursor:pointer; transition:all 0.2s; text-align:center; }
+.swap-btn.active-trail { background:rgba(123,167,188,0.18); border-color:var(--sky); color:var(--sky); }
+.swap-btn.active-bike { background:rgba(167,139,250,0.18); border-color:var(--purple); color:var(--purple); }
+
+/* SESSION DETAIL */
+.session-detail { padding:0 16px 16px; display:none; border-top:1px solid rgba(255,255,255,0.05); }
+.session-detail.open { display:block; }
+.session-desc-text { font-size:13px; line-height:1.65; color:var(--dust); margin-top:12px; }
+.session-tip { margin-top:10px; background:rgba(212,84,26,0.08); border-left:3px solid var(--accent); padding:8px 12px; font-size:12px; color:var(--dust); font-style:italic; line-height:1.5; }
+.log-section { margin-top:14px; background:rgba(0,0,0,0.2); border-radius:4px; padding:12px; }
+.log-title { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--stone); margin-bottom:10px; }
+.log-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.log-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px; }
+.log-input-group { display:flex; flex-direction:column; gap:4px; }
+.log-label { font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--stone); }
+.log-input { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:3px; color:var(--summit); font-family:'Barlow Condensed',sans-serif; font-size:18px; padding:6px 10px; width:100%; outline:none; transition:border-color 0.2s; }
+.log-input:focus { border-color:var(--accent); }
+.log-textarea { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:3px; color:var(--dust); font-family:'Barlow',sans-serif; font-size:13px; padding:8px 10px; width:100%; outline:none; resize:none; transition:border-color 0.2s; line-height:1.5; }
+.log-textarea:focus { border-color:var(--accent); }
+.log-textarea::placeholder { color:var(--stone); }
+.feeling-row { display:flex; gap:6px; margin-bottom:10px; }
+.feeling-btn { flex:1; padding:8px 4px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:3px; font-size:18px; cursor:pointer; text-align:center; transition:all 0.15s; }
+.feeling-btn.selected { border-color:var(--accent); background:rgba(212,84,26,0.15); }
+.save-btn { width:100%; padding:12px; background:var(--accent); border:none; border-radius:3px; color:white; font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:600; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:opacity 0.2s; margin-top:10px; }
+.save-btn:active { opacity:0.8; }
+.saved-log { margin-top:10px; background:rgba(143,188,90,0.07); border:1px solid rgba(143,188,90,0.2); border-radius:4px; padding:10px 12px; display:none; }
+.saved-log.visible { display:block; }
+.saved-row { display:flex; justify-content:space-between; font-size:12px; color:var(--dust); margin-bottom:3px; }
+.saved-row strong { color:var(--accent2); }
+.saved-notes { font-size:12px; color:var(--stone); margin-top:6px; font-style:italic; line-height:1.5; }
+
+/* STATS SCREEN */
+.big-stat-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:16px; margin-bottom:10px; display:flex; align-items:center; gap:16px; }
+.big-stat-icon { font-size:32px; }
+.big-stat-info { flex:1; }
+.big-stat-val { font-family:'Barlow Condensed',sans-serif; font-size:34px; font-weight:700; color:var(--accent); line-height:1; }
+.big-stat-label { font-size:11px; color:var(--stone); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+.stats-two-col { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.stat-col-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:14px; }
+.stat-col-title { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--stone); margin-bottom:10px; }
+.stat-col-val { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:700; line-height:1; margin-bottom:3px; }
+.stat-col-sub { font-size:11px; color:var(--stone); }
+.chart-container { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:4px; padding:16px; margin-bottom:16px; }
+.chart-bars { display:flex; align-items:flex-end; gap:6px; height:80px; margin-top:12px; }
+.chart-bar-wrap { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end; }
+.chart-bar { width:100%; border-radius:2px 2px 0 0; background:rgba(255,255,255,0.1); transition:height 0.5s ease; min-height:2px; }
+.chart-bar.has-data { background:var(--accent); }
+.chart-bar.current-week { background:var(--accent2); }
+.chart-label { font-family:'Barlow Condensed',sans-serif; font-size:10px; color:var(--stone); letter-spacing:1px; }
+.history-item { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:4px; padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:12px; }
+.history-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.history-info { flex:1; }
+.history-name { font-family:'Barlow Condensed',sans-serif; font-size:15px; font-weight:600; color:var(--summit); text-transform:uppercase; }
+.history-detail { font-size:11px; color:var(--stone); margin-top:1px; }
+.history-meta { text-align:right; }
+.history-km { font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; color:var(--accent); }
+.history-d { font-size:11px; color:var(--stone); }
+.empty-state { text-align:center; padding:40px 20px; color:var(--stone); }
+.empty-icon { font-size:48px; margin-bottom:12px; }
+.empty-text { font-size:13px; line-height:1.6; }
+
+/* CALENDAR SCREEN */
+.cal-week-nav { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.cal-week-btn { background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:3px; color:var(--dust); font-size:18px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+.cal-week-title { flex:1; text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--summit); }
+.cal-grid { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.cal-day-row { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:4px; padding:12px 14px; display:flex; align-items:center; gap:12px; min-height:58px; }
+.cal-day-row.drag-over { border-color:var(--accent); background:rgba(212,84,26,0.08); }
+.cal-day-row.has-session { cursor:grab; }
+.cal-day-label { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--stone); width:30px; flex-shrink:0; }
+.cal-day-date { font-family:'Barlow Condensed',sans-serif; font-size:11px; color:var(--stone); width:28px; flex-shrink:0; text-align:center; }
+.cal-session-pill { flex:1; display:flex; align-items:center; gap:8px; }
+.cal-pill { flex:1; padding:8px 12px; border-radius:3px; font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--summit); display:flex; align-items:center; gap:8px; cursor:grab; user-select:none; }
+.cal-pill:active { cursor:grabbing; }
+.cal-pill-type { font-size:10px; font-weight:600; letter-spacing:1px; padding:2px 6px; border-radius:2px; }
+.cal-empty { flex:1; font-size:12px; color:var(--stone); font-style:italic; text-align:center; }
+.cal-move-btn { background:none; border:1px solid rgba(255,255,255,0.1); border-radius:3px; color:var(--stone); font-size:12px; padding:4px 8px; cursor:pointer; font-family:'Barlow Condensed',sans-serif; letter-spacing:1px; text-transform:uppercase; white-space:nowrap; }
+.cal-move-btn:active { background:rgba(255,255,255,0.08); }
+.cal-info { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:12px 14px; font-size:12px; color:var(--stone); line-height:1.6; margin-bottom:16px; }
+
+/* SETTINGS / DAYS PICKER */
+.days-picker { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.day-toggle { flex:1; min-width:60px; padding:10px 6px; border-radius:3px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.04); color:var(--stone); font-family:'Barlow Condensed',sans-serif; font-size:13px; font-weight:600; letter-spacing:1px; text-transform:uppercase; cursor:pointer; text-align:center; transition:all 0.2s; }
+.day-toggle.active { background:rgba(212,84,26,0.2); border-color:var(--accent); color:var(--accent); }
+.settings-section { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:4px; padding:16px; margin-bottom:16px; }
+.settings-label { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--stone); margin-bottom:12px; }
+.settings-input { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.1); border-radius:3px; color:var(--summit); font-family:'Barlow Condensed',sans-serif; font-size:18px; padding:8px 12px; width:100%; outline:none; margin-bottom:10px; }
+.settings-input:focus { border-color:var(--accent); }
+.apply-btn { width:100%; padding:11px; background:var(--accent); border:none; border-radius:3px; color:white; font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:600; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+.apply-btn:active { opacity:0.8; }
+
+/* TOAST */
+.toast { position:fixed; bottom:calc(var(--safe-bottom) + 70px); left:50%; transform:translateX(-50%) translateY(20px); background:var(--accent2); color:white; font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:600; letter-spacing:1px; padding:10px 20px; border-radius:20px; opacity:0; transition:all 0.3s ease; z-index:999; pointer-events:none; white-space:nowrap; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* MOVE MODAL */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:500; display:none; align-items:flex-end; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-sheet { background:var(--bark); border-radius:12px 12px 0 0; padding:20px; width:100%; max-width:480px; }
+.modal-title { font-family:'Barlow Condensed',sans-serif; font-size:18px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--summit); margin-bottom:4px; }
+.modal-sub { font-size:12px; color:var(--stone); margin-bottom:16px; }
+.modal-day-btn { width:100%; padding:13px 16px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:4px; color:var(--sand); font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:600; letter-spacing:1px; text-transform:uppercase; cursor:pointer; text-align:left; margin-bottom:8px; display:flex; justify-content:space-between; }
+.modal-day-btn:active { background:rgba(212,84,26,0.15); }
+.modal-day-btn.occupied { opacity:0.4; cursor:not-allowed; }
+.modal-cancel { width:100%; padding:12px; background:none; border:1px solid rgba(255,255,255,0.12); border-radius:4px; color:var(--stone); font-family:'Barlow Condensed',sans-serif; font-size:14px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; margin-top:4px; }
+
+/* INTRO */
+#screen-intro { background:linear-gradient(180deg,#0D1F2D 0%,var(--pine) 40%,var(--earth) 100%); justify-content:center; align-items:center; padding:40px 32px; text-align:center; overflow-y:auto; }
+.intro-logo { font-family:'Barlow Condensed',sans-serif; font-size:80px; font-weight:900; text-transform:uppercase; color:var(--summit); line-height:0.85; letter-spacing:-2px; }
+.intro-logo em { color:var(--accent); font-style:normal; }
+.intro-sub { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:4px; text-transform:uppercase; color:var(--dust); margin-top:20px; }
+.intro-desc { font-size:14px; line-height:1.7; color:var(--stone); margin-top:16px; max-width:280px; }
+.setup-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:4px; padding:20px; margin-top:24px; text-align:left; width:100%; }
+.setup-title { font-family:'Barlow Condensed',sans-serif; font-size:14px; letter-spacing:2px; text-transform:uppercase; color:var(--dust); margin-bottom:14px; }
+.setup-row { margin-bottom:12px; }
+.setup-label { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--stone); margin-bottom:5px; }
+.setup-input { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:3px; color:var(--summit); font-family:'Barlow Condensed',sans-serif; font-size:18px; padding:8px 12px; width:100%; outline:none; }
+.setup-input:focus { border-color:var(--accent); }
+.start-btn { margin-top:24px; padding:16px 48px; background:var(--accent); border:none; border-radius:3px; color:white; font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; letter-spacing:3px; text-transform:uppercase; cursor:pointer; }
+.intro-note { font-size:11px; color:var(--stone); margin-top:12px; letter-spacing:1px; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.5} }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- INTRO -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-logo" style="font-size:52px;letter-spacing:-1px">VUELTA<br>AL<br><em>ANETO</em></div>
+  <p class="intro-sub">55 km · +3.630m · 8 Semanas</p>
+  <p class="intro-desc">Tu plan de entrenamiento para completar la Vuelta al Aneto.</p>
+  <div class="setup-card">
+    <div class="setup-title">⚙ Configuración inicial</div>
+    <div class="setup-row">
+      <div class="setup-label">Fecha de inicio del plan</div>
+      <input type="date" class="setup-input" id="start-date-input">
+    </div>
+    <div class="setup-row">
+      <div class="setup-label">Tu nombre (opcional)</div>
+      <input type="text" class="setup-input" id="runner-name-input" placeholder="Runner">
+    </div>
+    <div class="setup-row">
+      <div class="setup-label">Días de entrenamiento habituales</div>
+      <div class="days-picker" id="intro-days-picker"></div>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startPlan()">Empezar el plan →</button>
+  <p class="intro-note">Los datos se guardan en este dispositivo</p>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="greeting-name">Vuelta al Aneto</div>
+        <div class="topbar-sub">55 km · +3.630m · 8 semanas</div>
+      </div>
+      <div style="font-size:24px">🏔</div>
+    </div>
+    <div class="scroll-area">
+      <div class="hero-card">
+        <div class="hero-label">Objetivo Final</div>
+        <div class="hero-title">VUELTA AL ANETO</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:600;color:var(--accent);letter-spacing:1px;margin-top:4px">55 KM · +3.630m D+</div>
+        <div class="hero-sub" id="race-date-display">—</div>
+        <div class="progress-section">
+          <div class="progress-row"><span>Progreso del plan</span><span id="progress-pct">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progress-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="countdown-card">
+        <div class="countdown-num" id="countdown-days">—</div>
+        <div>
+          <div class="countdown-label">Días para la carrera</div>
+          <div class="countdown-sub" id="countdown-sub">—</div>
+        </div>
+      </div>
+      <div class="stats-mini">
+        <div class="stat-mini"><div class="stat-mini-val" id="stat-sessions">0</div><div class="stat-mini-label">Sesiones</div></div>
+        <div class="stat-mini"><div class="stat-mini-val" id="stat-km">0</div><div class="stat-mini-label">km totales</div></div>
+        <div class="stat-mini"><div class="stat-mini-val" id="stat-hours">0h</div><div class="stat-mini-label">horas totales</div></div>
+      </div>
+      <div class="section-title">📅 Semanas del plan</div>
+      <div id="weeks-list"></div>
+    </div>
+  </div>
+
+  <!-- WEEK DETAIL -->
+  <div class="screen" id="screen-week">
+    <div class="topbar">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div style="flex:1">
+        <div class="topbar-title" id="week-detail-title">Semana 1</div>
+        <div class="topbar-sub" id="week-detail-sub">—</div>
+      </div>
+      <div id="week-phase-tag"></div>
+    </div>
+    <div class="scroll-area">
+      <div class="week-complete-banner" id="week-complete-banner">
+        <div class="wcb-title">✓ Semana completada</div>
+        <div class="wcb-sub">Buen trabajo. El descanso es parte del entrenamiento.</div>
+      </div>
+      <div class="week-header-card">
+        <div class="week-header-meta" id="week-meta-display"></div>
+      </div>
+      <div id="sessions-list"></div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="screen" id="screen-cal">
+    <div class="topbar">
+      <div><div class="topbar-title">Calendario</div><div class="topbar-sub">Reorganiza tus sesiones</div></div>
+      <div style="font-size:22px">📆</div>
+    </div>
+    <div class="scroll-area">
+      <div class="cal-week-nav">
+        <button class="cal-week-btn" onclick="calPrevWeek()">‹</button>
+        <div class="cal-week-title" id="cal-week-title">Semana 1</div>
+        <button class="cal-week-btn" onclick="calNextWeek()">›</button>
+      </div>
+      <div class="cal-info">💡 Pulsa <strong style="color:var(--dust)">Mover</strong> en una sesión para asignarla a otro día de la semana. Los días vacíos son días de descanso.</div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="screen" id="screen-stats">
+    <div class="topbar">
+      <div><div class="topbar-title">Estadísticas</div><div class="topbar-sub">Tu progreso</div></div>
+      <div style="font-size:22px">📊</div>
+    </div>
+    <div class="scroll-area">
+      <div class="section-title" style="margin-bottom:8px">⏱ Tiempo total</div>
+      <div class="big-stat-card" style="margin-bottom:16px">
+        <div class="big-stat-icon">⏱</div>
+        <div class="big-stat-info">
+          <div class="big-stat-val" id="s-total-hours">0h 0min</div>
+          <div class="big-stat-label">Horas totales del plan</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:8px">🏔 Trail Running</div>
+      <div class="stats-two-col">
+        <div class="stat-col-card">
+          <div class="stat-col-title">Distancia</div>
+          <div class="stat-col-val" style="color:var(--sky)" id="s-trail-km">0 km</div>
+          <div class="stat-col-sub">kilómetros trail</div>
+        </div>
+        <div class="stat-col-card">
+          <div class="stat-col-title">Desnivel</div>
+          <div class="stat-col-val" style="color:var(--accent)" id="s-trail-d">0 m</div>
+          <div class="stat-col-sub">metros D+ trail</div>
+        </div>
+      </div>
+      <div class="stats-two-col" style="margin-bottom:16px">
+        <div class="stat-col-card">
+          <div class="stat-col-title">Sesiones</div>
+          <div class="stat-col-val" style="color:var(--accent2)" id="s-trail-sess">0</div>
+          <div class="stat-col-sub">entrenamientos</div>
+        </div>
+        <div class="stat-col-card">
+          <div class="stat-col-title">Tiempo</div>
+          <div class="stat-col-val" style="color:var(--gold)" id="s-trail-hours">0h</div>
+          <div class="stat-col-sub">horas en trail</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:8px">🚴 Bici de Carretera</div>
+      <div class="stats-two-col">
+        <div class="stat-col-card">
+          <div class="stat-col-title">Distancia</div>
+          <div class="stat-col-val" style="color:var(--purple)" id="s-bike-km">0 km</div>
+          <div class="stat-col-sub">kilómetros en bici</div>
+        </div>
+        <div class="stat-col-card">
+          <div class="stat-col-title">Desnivel</div>
+          <div class="stat-col-val" style="color:var(--purple)" id="s-bike-d">0 m</div>
+          <div class="stat-col-sub">metros D+ bici</div>
+        </div>
+      </div>
+      <div class="stats-two-col" style="margin-bottom:20px">
+        <div class="stat-col-card">
+          <div class="stat-col-title">Sesiones</div>
+          <div class="stat-col-val" style="color:var(--purple)" id="s-bike-sess">0</div>
+          <div class="stat-col-sub">salidas en bici</div>
+        </div>
+        <div class="stat-col-card">
+          <div class="stat-col-title">Tiempo</div>
+          <div class="stat-col-val" style="color:var(--purple)" id="s-bike-hours">0h</div>
+          <div class="stat-col-sub">horas en bici</div>
+        </div>
+      </div>
+
+      <div class="section-title">D+ por semana</div>
+      <div class="chart-container">
+        <div class="chart-bars" id="chart-bars"></div>
+      </div>
+
+      <div class="section-title">Historial de sesiones</div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="screen-settings">
+    <div class="topbar">
+      <div><div class="topbar-title">Ajustes</div><div class="topbar-sub">Personalización</div></div>
+      <div style="font-size:22px">⚙️</div>
+    </div>
+    <div class="scroll-area">
+      <div class="settings-section">
+        <div class="settings-label">📅 Días de entrenamiento habituales</div>
+        <p style="font-size:12px;color:var(--stone);margin-bottom:12px;line-height:1.6">Selecciona los días que sueles entrenar. El calendario usará estos días por defecto para asignar las sesiones de cada semana.</p>
+        <div class="days-picker" id="settings-days-picker"></div>
+        <button class="apply-btn" onclick="saveTrainingDays()">Guardar días</button>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">🏁 Fecha de inicio del plan</div>
+        <input type="date" class="settings-input" id="settings-start-date">
+        <button class="apply-btn" onclick="saveStartDate()">Actualizar fecha</button>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">⚠ Reiniciar plan</div>
+        <p style="font-size:12px;color:var(--stone);margin-bottom:12px;line-height:1.6">Borra todos los datos de entrenamientos y vuelve a la pantalla de inicio. Esta acción no se puede deshacer.</p>
+        <button class="apply-btn" style="background:rgba(224,48,48,0.7)" onclick="resetPlan()">Reiniciar plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottomnav">
+    <button class="nav-btn active" id="nav-home" onclick="showTab('home')"><span class="nav-icon">🏠</span>Plan</button>
+    <button class="nav-btn" id="nav-cal" onclick="showTab('cal')"><span class="nav-icon">📆</span>Calendario</button>
+    <button class="nav-btn" id="nav-stats" onclick="showTab('stats')"><span class="nav-icon">📊</span>Stats</button>
+    <button class="nav-btn" id="nav-settings" onclick="showTab('settings')"><span class="nav-icon">⚙️</span>Ajustes</button>
+  </div>
+</div>
+</div>
+
+<!-- MOVE MODAL -->
+<div class="modal-overlay" id="move-modal" onclick="closeMoveModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-title" id="modal-session-name">Mover sesión</div>
+    <div class="modal-sub">Elige el día al que mover esta sesión</div>
+    <div id="modal-day-buttons"></div>
+    <button class="modal-cancel" onclick="document.getElementById('move-modal').classList.remove('open')">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════════════
+const DAYS_OF_WEEK = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DAYS_FULL = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DEFAULT_TRAINING_DAYS = [1,3,5,6]; // Tue, Thu, Sat, Sun (0=Mon)
+
+const SESSION_TYPE_COLORS = {
+  easy:'#8FBC5A', hills:'#D4541A', long:'#7BA7BC', hikerun:'#C4A882',
+  vertical:'#FFB432', recovery:'#6B6B5A', tempo:'#FF8A5C', race:'#FFFFFF', bike:'#A78BFA'
+};
+
+const BIKE_SWAPPABLE = ['easy','tempo','hikerun','recovery','hills'];
+const BIKE_SESSION = {
+  easy:     {name:'Bici — Aeróbico',    km:'50–70',  dplus:'400–600m',  zones:'Z1–Z2', desc:'Salida en bici de carretera a ritmo conversacional. Mantén cadencia alta (85–95 rpm). Excelente para acumular carga aeróbica sin impacto articular.', tip:'La bici aporta el mismo estímulo cardiovascular que el rodaje suave pero con cero impacto. Ideal si tienes molestias.'},
+  tempo:    {name:'Bici — Tempo',       km:'60–80',  dplus:'600–900m',  zones:'Z3–Z4', desc:'Salida con bloques de esfuerzo sostenido (3×15 min a Z3–Z4). Terreno con subidas largas si es posible.', tip:'El tempo en bici es muy transferible al trail. Las subidas largas en bici mejoran la potencia aeróbica específica.'},
+  hikerun:  {name:'Bici — Fondo',       km:'70–90',  dplus:'700–1000m', zones:'Z2–Z3', desc:'Salida larga en bici con buen desnivel. Esfuerzo sostenido y constante. Puertos a ritmo moderado.', tip:'Una salida larga en bici el día después del largo de trail es un back-to-back perfecto: carga cardiovascular sin destruir las piernas.'},
+  recovery: {name:'Bici — Recuperación',km:'30–45',  dplus:'0–200m',   zones:'Z1',    desc:'Pedaleo muy suave en llano. Objetivo: activar la circulación y acelerar la recuperación muscular.', tip:'El pedaleo suave es uno de los mejores recuperadores activos. Mueve sangre sin generar nueva fatiga.'},
+  hills:    {name:'Bici — Subidas',     km:'50–65',  dplus:'800–1200m', zones:'Z3–Z5', desc:'Sesión de subidas: puertos o rampas largas, 3–5 repeticiones a esfuerzo alto (Z4). Potencia en subida que se transfiere al trail.', tip:'Las subidas en bici desarrollan la misma musculatura que las series en cuesta de trail.'},
+};
+
+const PHASE_LABELS = {base:'Base',build:'Construcción',peak:'Pico',taper:'Taper',recover:'Descarga'};
+
+// ══════════════════════════════════════════════════════
+// PLAN DATA
+// ══════════════════════════════════════════════════════
+const PLAN = [
+  {week:1,title:"Activación de Terreno",phase:"base",vol:"40–44 km",dplus:"~2600m",tem:"4–4.5h",focus:"Adaptar pies y mente al terreno con desnivel real",targetDplus:2600,sessions:[
+    {id:"1-1",day:"Martes",name:"Rodaje Suave",type:"easy",km:"12",dplus:"480m",zones:"Z1–Z2",desc:"Rodaje fácil en sendero con desnivel constante (~40m D+/km). Alterna subidas y bajadas moderadas. Foco en técnica de pisada y economía de movimiento.",tip:"Z2 estricto: debes poder hablar con frases completas en cualquier momento del recorrido."},
+    {id:"1-2",day:"Jueves",name:"Verticales Cortos",type:"hills",km:"8",dplus:"960m",zones:"Z1+Z4",desc:"8×120m D+ en subida a esfuerzo alto (Z4–Z5). Pendiente +15–25%. Bajada trotando suave. ~120m D+/km.",tip:"Busca una cuesta consistente. Zancada corta y alta cadencia. Brazos activos empujando los bastones."},
+    {id:"1-3",day:"Sábado",name:"Largo con D+",type:"long",km:"20–22",dplus:"1000–1100m",zones:"Z1–Z2",desc:"Salida larga con ~50m D+/km sostenidos. Al menos 2 subidas de 400–500m D+ encadenadas. Power hike en tramos >15%.",tip:"Gestiona la nutrición desde el minuto 0: gels cada 45 min, agua constante. No esperes a tener hambre."},
+    {id:"1-4",day:"Domingo",name:"Recuperación Activa",type:"recovery",km:"6–8",dplus:"0–100m",zones:"Z1",desc:"Rodaje muy suave en llano o pequeño desnivel. Piernas activas sin acumular fatiga adicional tras el largo.",tip:"Si sientes las piernas pesadas, camina directamente. La recuperación es entrenamiento."}
+  ]},
+  {week:2,title:"Base Vertical",phase:"base",vol:"44–48 km",dplus:"~3200m",tem:"4.5–5h",focus:"Aumentar D+ acumulado semanal",targetDplus:3200,sessions:[
+    {id:"2-1",day:"Martes",name:"Rodaje Técnico",type:"easy",km:"13",dplus:"520m",zones:"Z1–Z2",desc:"Rodaje en terreno variado con ~40m D+/km. Alterna 10 min de subida suave con 5 min de bajada controlada.",tip:"En las bajadas: no frenes con el talón. Deja caer el cuerpo hacia delante, pie de mediopié."},
+    {id:"2-2",day:"Jueves",name:"Sesión Vertical",type:"vertical",km:"10",dplus:"1300m",zones:"Z3–Z4",desc:"4×300m D+ a Z3–Z4 continuo (~130m D+/km). Combina carrera <15% y power hike >20%. Recupera 8 min entre series.",tip:"El power hike a buena velocidad es más eficiente que correr desequilibrado en pendientes >20%."},
+    {id:"2-3",day:"Sábado",name:"Largo Progresivo",type:"long",km:"26–28",dplus:"1300–1400m",zones:"Z1→Z3",desc:"Salida larga ~50m D+/km. Primer tercio Z1, segundo Z2, último Z3. Terreno ondulado con varias subidas encadenadas.",tip:"La progresión de ritmo simula carrera: llegas cansado al final y tienes que gestionar."},
+    {id:"2-4",day:"Domingo",name:"Hike Activo",type:"hikerun",km:"8–10",dplus:"440–550m",zones:"Z1–Z2",desc:"Subida completa en power hike (~55m D+/km) con bastones. Bajada trotando suave.",tip:"Trabaja el empuje de bastones y mantén el torso erguido hacia delante."}
+  ]},
+  {week:3,title:"Semana de Descarga",phase:"recover",vol:"30–34 km",dplus:"~1800m",tem:"3–3.5h",focus:"Absorber adaptaciones — −40% D+ respecto a S2",targetDplus:1800,sessions:[
+    {id:"3-1",day:"Martes",name:"Suave Técnico",type:"easy",km:"10",dplus:"400m",zones:"Z1",desc:"Rodaje muy suave (~40m D+/km) en sendero conocido. Fluidez de movimiento, no esfuerzo.",tip:"Esta semana el objetivo es recuperar, no construir. El cuerpo asimila las adaptaciones de S1–S2."},
+    {id:"3-2",day:"Jueves",name:"Verticales Mantenimiento",type:"hills",km:"6",dplus:"720m",zones:"Z1+Z4",desc:"6×120m D+ a Z4 (~120m D+/km). Mantiene el estímulo neuromuscular sin acumular fatiga.",tip:"Calidad sobre cantidad. Estas series deben sentirse vivas y reactivas, no agotadoras."},
+    {id:"3-3",day:"Sábado",name:"Largo Reducido",type:"long",km:"16–18",dplus:"800–900m",zones:"Z1–Z2",desc:"Salida larga reducida manteniendo ~50m D+/km. Sin objetivo de ritmo, solo tiempo en montaña.",tip:"Desconecta del reloj. El cuerpo absorbe el trabajo de las semanas anteriores."},
+    {id:"3-4",day:"Domingo",name:"Recuperación",type:"recovery",km:"5–6",dplus:"0–100m",zones:"Z1",desc:"Caminata activa o rodaje muy corto en llano. El cuerpo debe llegar a S4 con ganas de trabajar.",tip:"Come bien: hidratos y proteínas para reconstruir el tejido muscular."}
+  ]},
+  {week:4,title:"Resistencia Específica",phase:"build",vol:"46–52 km",dplus:"~3800m",tem:"5.5–6h",focus:"Primer gran bloque de D+ semanal",targetDplus:3800,sessions:[
+    {id:"4-1",day:"Martes",name:"Fartlek Montaña",type:"tempo",km:"13",dplus:"580m",zones:"Z2–Z4",desc:"Rodaje con cambios de ritmo naturales guiados por el terreno (~45m D+/km). Acelera en subidas (Z4), recupera en llano.",tip:"El fartlek natural en trail es más específico que cualquier intervalado de pista."},
+    {id:"4-2",day:"Jueves",name:"Bloque Vertical Largo",type:"vertical",km:"12",dplus:"1560m",zones:"Z3–Z4",desc:"3×400m D+ continuo a Z3–Z4 (~130m D+/km). Carrera en tramos suaves, power hike >18%. Recupera 10 min entre bloques.",tip:"No empieces demasiado fuerte. La segunda mitad debe ser tan fuerte como la primera."},
+    {id:"4-3",day:"Sábado",name:"Largo Específico",type:"long",km:"32–34",dplus:"1600–1700m",zones:"Z1–Z2",desc:"Salida larga ~50m D+/km con 3 subidas encadenadas de 400–500m D+ cada una. Nutrición completa.",tip:"Con 1600m D+ tocas el 45% del desnivel total de la carrera. Gestión del ritmo es clave."},
+    {id:"4-4",day:"Domingo",name:"Back-to-Back",type:"hikerun",km:"10–12",dplus:"550–660m",zones:"Z1–Z2",desc:"Salida al día siguiente del largo (~55m D+/km). Alterna 15 min corriendo suave y 5 min power hike.",tip:"Este back-to-back es el entrenamiento más específico: en 55K correrás los últimos 20 km con piernas destrozadas."}
+  ]},
+  {week:5,title:"Pico de Carga",phase:"build",vol:"50–56 km",dplus:"~4500m",tem:"6.5–7h",focus:"Máximo D+ semanal — test de materiales y nutrición",targetDplus:4500,sessions:[
+    {id:"5-1",day:"Martes",name:"Rodaje con D+ Sostenido",type:"easy",km:"14",dplus:"560m",zones:"Z1–Z2",desc:"Rodaje fácil con desnivel constante (~40m D+/km). Trabaja la lectura del terreno. Sin esfuerzo de calidad.",tip:"Guarda las piernas para el jueves y el sábado."},
+    {id:"5-2",day:"Jueves",name:"Series Cuesta — Máx Potencia",type:"hills",km:"10",dplus:"1200m",zones:"Z4–Z5",desc:"12×100m D+ en cuesta empinada (+20–30%) a máximo esfuerzo (~120m D+/km). Sprint controlado de subida, bajada completamente suave.",tip:"Usa bastones si los llevarás en carrera. Empuje rítmico: bastón en el pie de apoyo contrario."},
+    {id:"5-3",day:"Sábado",name:"Largo Máximo",type:"long",km:"40–44",dplus:"2000–2200m",zones:"Z1–Z2",desc:"La salida más larga del plan: ~50m D+/km. Simula los primeros 40 km. Encadena 4 subidas grandes. Sal muy conservador. Todo el material definitivo.",tip:"Si terminas bien, tienes la confianza. Si sufres, aprenderás dónde mejorar la nutrición o el ritmo."},
+    {id:"5-4",day:"Domingo",name:"Back-to-Back Ligero",type:"hikerun",km:"8–10",dplus:"440–550m",zones:"Z1",desc:"Salida muy suave (~55m D+/km). Power hike en todas las subidas. Solo trota en llanos y bajadas.",tip:"Come mucho antes de esta salida. El glucógeno muscular tras el largo estará bajo."}
+  ]},
+  {week:6,title:"Segunda Descarga",phase:"recover",vol:"32–36 km",dplus:"~2200m",tem:"3.5h",focus:"Recuperar a fondo para el bloque final",targetDplus:2200,sessions:[
+    {id:"6-1",day:"Martes",name:"Suave + Strides",type:"easy",km:"12",dplus:"480m",zones:"Z1–Z2",desc:"Rodaje fácil (~40m D+/km) y 6 aceleraciones de 20 seg en llano al final. Piernas activas y ágiles.",tip:"Los strides activan las fibras rápidas sin generar fatiga acumulada."},
+    {id:"6-2",day:"Jueves",name:"Vertical Mantenimiento",type:"vertical",km:"8",dplus:"1040m",zones:"Z3–Z4",desc:"4×250m D+ a Z3–Z4 (~130m D+/km). Mantenimiento del estímulo neuromuscular. Calidad en cada serie.",tip:"El cuerpo debe llegar a S7 descansado pero sin haber perdido la adaptación al desnivel."},
+    {id:"6-3",day:"Sábado",name:"Largo Medio",type:"long",km:"22–24",dplus:"1100–1200m",zones:"Z1–Z2",desc:"Salida ~50m D+/km en recorrido conocido. Foco en sensaciones positivas y gestión mental.",tip:"Llega a casa sonriendo. Esta semana recarga la batería mental tanto como la física."},
+    {id:"6-4",day:"Domingo",name:"Rodaje Libre",type:"recovery",km:"6–8",dplus:"0–100m",zones:"Z1",desc:"Sin objetivo. Corre lo que el cuerpo pida. Reconecta con el placer de correr en montaña.",tip:"La motivación también se entrena. Haz algo que te guste."}
+  ]},
+  {week:7,title:"Afilado Final",phase:"peak",vol:"44–48 km",dplus:"~3600m",tem:"5–5.5h",focus:"Calidad sobre cantidad — puesta a punto pre-taper",targetDplus:3600,sessions:[
+    {id:"7-1",day:"Martes",name:"Ritmo Carrera con D+",type:"tempo",km:"14",dplus:"630m",zones:"Z2–Z3",desc:"3×20 min a ritmo objetivo de carrera (~45m D+/km). Ritmo sostenido y conversacional. No es velocidad, es gestión.",tip:"Si puedes decir frases cortas entre respiraciones, estás en el ritmo correcto."},
+    {id:"7-2",day:"Jueves",name:"Activación Neuromuscular",type:"hills",km:"8",dplus:"960m",zones:"Z4–Z5",desc:"8×120m D+ a Z4–Z5 (~120m D+/km). Última sesión de alta intensidad. Reactiva y explosiva. Bajada completamente suave.",tip:"Termina sintiéndote bien: piernas vivas, cabeza despejada. Última dosis de intensidad antes del taper."},
+    {id:"7-3",day:"Sábado",name:"Último Largo",type:"long",km:"28–30",dplus:"1400–1500m",zones:"Z1→Z3",desc:"Última salida larga ~50m D+/km. Primera mitad Z1, segunda mitad Z2–Z3. Visualiza la carrera: subidas, avituallamientos, km difíciles.",tip:"Practica los momentos difíciles: comer caminando, bastones en subida, hablar contigo mismo cuando protesta el cuerpo."},
+    {id:"7-4",day:"Domingo",name:"Recuperación Activa",type:"recovery",km:"6–8",dplus:"0–100m",zones:"Z1",desc:"Caminata o rodaje corto en llano. Empieza mentalmente el taper. Duerme bien.",tip:"El sueño es el mejor recuperador. Prioriza 8–9h estas últimas semanas."}
+  ]},
+  {week:8,title:"Taper + Carrera",phase:"taper",vol:"18–22 km + 55K",dplus:"~700m + 3500m",tem:"2h + race",focus:"Llegar fresco, confiado y listo",targetDplus:700,sessions:[
+    {id:"8-1",day:"Lunes/Mar",name:"Taper Suave",type:"easy",km:"8–10",dplus:"0–200m",zones:"Z1",desc:"Rodaje fácil, 30–40 min. Piernas activas, sin fatiga. Empieza la carga de hidratos.",tip:"El glucógeno muscular se satura en 48–72h con buena alimentación."},
+    {id:"8-2",day:"Miércoles",name:"Activación Final",type:"hills",km:"6–8",dplus:"480–600m",zones:"Z1+Z3",desc:"20 min suaves + 4×120m D+ a ritmo vivo (~120m D+/km). Termina con energía y ganas.",tip:"Última sesión con calidad. Después solo suave, descanso y logística de carrera."},
+    {id:"8-3",day:"Jue/Vie",name:"Pre-Race",type:"recovery",km:"0–5",dplus:"0m",zones:"Z1",desc:"20–30 min muy suaves o descanso total. Prepara el drop bag, material y nutrición. Come. Duerme.",tip:"Los nervios son normales y buenos. El trabajo está hecho. Solo queda ejecutar."},
+    {id:"8-4",day:"🏁 Race",name:"55K · 3500m D+",type:"race",km:"55",dplus:"3500m",zones:"Z2–Z3",desc:"Sal conservador en las primeras subidas. Power hike sin dudar en rampas >15%. Nutrícete antes de tener hambre. El km 35–42 es el momento de la verdad.",tip:"Si sonríes al km 10 y al km 50, has corrido una gran carrera. ¡A por ello!"}
+  ]}
+];
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let state = {
+  started: false,
+  startDate: null,
+  raceDate: null,
+  runnerName: '',
+  trainingDays: [...DEFAULT_TRAINING_DAYS], // 0=Mon..6=Sun
+  // weekSchedule[weekIdx] = { sessionId: dayIndex (0-6) }
+  weekSchedule: {},
+  logs: {} // sessionId: { km, dplus, minutes, feeling, notes, done, isBike, timestamp }
+};
+
+function saveState(){ localStorage.setItem('trail55k_v2', JSON.stringify(state)); }
+function loadState(){
+  const s = localStorage.getItem('trail55k_v2');
+  if(s){ try{ state={...state,...JSON.parse(s)}; return true; }catch(e){} }
+  return false;
+}
+
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function getWeekNumber(){
+  if(!state.startDate) return 1;
+  const diff = Math.floor((new Date()-new Date(state.startDate))/(7*86400000));
+  return Math.max(1,Math.min(8,diff+1));
+}
+function getDaysToRace(){
+  if(!state.raceDate) return null;
+  return Math.ceil((new Date(state.raceDate)-new Date())/86400000);
+}
+function getCompletedSessions(){ return Object.values(state.logs).filter(l=>l.done).length; }
+function getTotalKm(bike=null){
+  return Object.values(state.logs).filter(l=>l.done&&(bike===null||!!l.isBike===bike))
+    .reduce((s,l)=>s+(parseFloat(l.km)||0),0);
+}
+function getTotalDplus(bike=null){
+  return Object.values(state.logs).filter(l=>l.done&&(bike===null||!!l.isBike===bike))
+    .reduce((s,l)=>s+(parseInt(l.dplus)||0),0);
+}
+function getTotalMinutes(bike=null){
+  return Object.values(state.logs).filter(l=>l.done&&(bike===null||!!l.isBike===bike))
+    .reduce((s,l)=>s+(parseInt(l.minutes)||0),0);
+}
+function getSessionCount(bike){ return Object.values(state.logs).filter(l=>l.done&&!!l.isBike===bike).length; }
+function fmtTime(mins){
+  if(!mins) return '0h 0min';
+  const h=Math.floor(mins/60), m=mins%60;
+  return m>0 ? `${h}h ${m}min` : `${h}h`;
+}
+function isWeekComplete(idx){ return PLAN[idx].sessions.every(s=>state.logs[s.id]?.done); }
+function getWeekDplus(idx){
+  return PLAN[idx].sessions.reduce((s,sess)=>{
+    const l=state.logs[sess.id];
+    return s+(l?.done?(parseInt(l.dplus)||0):0);
+  },0);
+}
+function getWeekMinutes(idx){
+  return PLAN[idx].sessions.reduce((s,sess)=>{
+    const l=state.logs[sess.id];
+    return s+(l?.done?(parseInt(l.minutes)||0):0);
+  },0);
+}
+function phaseTag(p){ return `<span class="phase-tag phase-${p}">${PHASE_LABELS[p]||p}</span>`; }
+
+// Default schedule: assigns sessions in order to trainingDays
+function getWeekSchedule(weekIdx){
+  const sch = state.weekSchedule[weekIdx] || {};
+  // If not customized, build default from trainingDays
+  const sessions = PLAN[weekIdx].sessions;
+  const days = [...state.trainingDays].sort((a,b)=>a-b);
+  const result = {};
+  sessions.forEach((s,i)=>{
+    if(sch[s.id]!==undefined){ result[s.id]=sch[s.id]; }
+    else { result[s.id] = days[i] !== undefined ? days[i] : days[days.length-1]; }
+  });
+  return result;
+}
+
+function setSessionDay(weekIdx, sessionId, dayIdx){
+  if(!state.weekSchedule[weekIdx]) state.weekSchedule[weekIdx]={};
+  state.weekSchedule[weekIdx][sessionId]=dayIdx;
+  saveState();
+}
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  buildDaysPicker('intro-days-picker', DEFAULT_TRAINING_DAYS, 'intro');
+  const today=new Date();
+  document.getElementById('start-date-input').value=today.toISOString().split('T')[0];
+  if(loadState()&&state.started){
+    document.getElementById('screen-intro').style.display='none';
+    document.getElementById('main-app').style.display='flex';
+    buildDaysPicker('settings-days-picker', state.trainingDays, 'settings');
+    document.getElementById('settings-start-date').value=state.startDate||'';
+    renderDashboard();
+  }
+});
+
+function buildDaysPicker(containerId, activeDays, prefix){
+  const el=document.getElementById(containerId);
+  if(!el) return;
+  el.innerHTML=DAYS_OF_WEEK.map((d,i)=>
+    `<button class="day-toggle ${activeDays.includes(i)?'active':''}"
+      id="${prefix}-day-${i}" onclick="toggleDay(${i},'${prefix}')">${d}</button>`
+  ).join('');
+}
+
+function toggleDay(dayIdx, prefix){
+  const arr = prefix==='intro'
+    ? (window._introDays||(window._introDays=[...DEFAULT_TRAINING_DAYS]))
+    : state.trainingDays;
+  const i=arr.indexOf(dayIdx);
+  if(i>=0) arr.splice(i,1); else arr.push(dayIdx);
+  if(arr.length===0){ arr.push(dayIdx); } // at least 1
+  document.querySelectorAll(`#${prefix}-days-picker .day-toggle`).forEach((b,idx)=>{
+    b.classList.toggle('active', arr.includes(idx));
+  });
+}
+
+function startPlan(){
+  const dateVal=document.getElementById('start-date-input').value;
+  const nameVal=document.getElementById('runner-name-input').value.trim();
+  if(!dateVal){ showToast('Selecciona una fecha de inicio'); return; }
+  const introDays=window._introDays||[...DEFAULT_TRAINING_DAYS];
+  if(introDays.length<2){ showToast('Selecciona al menos 2 días'); return; }
+  state.started=true;
+  state.startDate=dateVal;
+  state.runnerName=nameVal||'Runner';
+  state.trainingDays=[...introDays].sort((a,b)=>a-b);
+  state.raceDate='2026-07-18';
+  saveState();
+  document.getElementById('screen-intro').style.display='none';
+  document.getElementById('main-app').style.display='flex';
+  buildDaysPicker('settings-days-picker',state.trainingDays,'settings');
+  document.getElementById('settings-start-date').value=state.startDate;
+  renderDashboard();
+  showToast('¡Plan iniciado! A correr 🏔');
+}
+
+function saveTrainingDays(){
+  // read from settings picker
+  const days=[];
+  document.querySelectorAll('#settings-days-picker .day-toggle').forEach((b,i)=>{
+    if(b.classList.contains('active')) days.push(i);
+  });
+  if(days.length<2){ showToast('Selecciona al menos 2 días'); return; }
+  state.trainingDays=[...days].sort((a,b)=>a-b);
+  // Reset custom schedules so they reflow to new days
+  state.weekSchedule={};
+  saveState();
+  showToast('✓ Días guardados');
+}
+
+function saveStartDate(){
+  const v=document.getElementById('settings-start-date').value;
+  if(!v){ showToast('Introduce una fecha válida'); return; }
+  state.startDate=v;
+  state.raceDate='2026-07-18';
+  saveState();
+  renderDashboard();
+  showToast('✓ Fecha actualizada');
+}
+
+function resetPlan(){
+  if(!confirm('¿Seguro? Se borrarán todos los datos.')) return;
+  localStorage.removeItem('trail55k_v2');
+  location.reload();
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+let currentTab='home';
+let currentWeekIdx=0;
+
+function showTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+tab).classList.add('active');
+  document.getElementById('nav-'+tab).classList.add('active');
+  if(tab==='stats') renderStats();
+  if(tab==='cal') renderCal();
+  if(tab==='settings'){ buildDaysPicker('settings-days-picker',state.trainingDays,'settings'); }
+}
+
+function openWeek(weekIdx){
+  currentWeekIdx=weekIdx;
+  renderWeekDetail(weekIdx);
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-week').classList.add('active');
+}
+
+function goBack(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+currentTab).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════
+function renderDashboard(){
+  document.getElementById('greeting-name').textContent=
+    state.runnerName?`Hola, ${state.runnerName}`:'Vuelta al Aneto';
+  const dtr=getDaysToRace();
+  if(state.raceDate){
+    const rd=new Date(state.raceDate);
+    document.getElementById('race-date-display').textContent=
+      `Carrera: ${rd.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}`;
+  }
+  if(dtr!==null){
+    document.getElementById('countdown-days').textContent=dtr>0?dtr:'🏁';
+    document.getElementById('countdown-sub').textContent=dtr>0?`Quedan ${dtr} días`:'¡Día de carrera!';
+  }
+  const done=getCompletedSessions();
+  const pct=Math.round((done/32)*100);
+  document.getElementById('progress-pct').textContent=pct+'%';
+  document.getElementById('progress-bar').style.width=pct+'%';
+  document.getElementById('stat-sessions').textContent=done;
+  document.getElementById('stat-km').textContent=Math.round(getTotalKm());
+  const totalMins=getTotalMinutes();
+  document.getElementById('stat-hours').textContent=fmtTime(totalMins);
+
+  const currentWeek=getWeekNumber();
+  const container=document.getElementById('weeks-list');
+  container.innerHTML='';
+  PLAN.forEach((week,idx)=>{
+    const wNum=idx+1;
+    const isCurrent=wNum===currentWeek;
+    const isCompleted=isWeekComplete(idx);
+    const isFuture=wNum>currentWeek;
+    const doneSessions=week.sessions.filter(s=>state.logs[s.id]?.done).length;
+    const weekMins=getWeekMinutes(idx);
+    let circleClass='',circleContent=`S${wNum}`;
+    if(isCompleted){circleClass='completed';circleContent='✓';}
+    else if(isCurrent) circleClass='current';
+    let cardClass='';
+    if(isCurrent) cardClass='current';
+    else if(isCompleted) cardClass='completed';
+    else if(isFuture) cardClass='locked';
+    const dots=week.sessions.map(s=>{
+      const l=state.logs[s.id];
+      if(!l?.done) return `<div class="day-dot"></div>`;
+      return l.isBike?`<div class="day-dot bike-done"></div>`:`<div class="day-dot done"></div>`;
+    }).join('');
+    const clickable=!isFuture||isCompleted;
+    container.innerHTML+=`
+      <div class="week-summary-card ${cardClass}" ${clickable?`onclick="openWeek(${idx})"`:''}> 
+        <div class="week-circle ${circleClass}">${circleContent}</div>
+        <div class="week-info">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="week-name">Semana ${wNum}</span>${phaseTag(week.phase)}
+          </div>
+          <div class="week-detail">${week.title} · ${week.dplus}${weekMins?` · ${fmtTime(weekMins)}`:''}</div>
+          <div class="week-days-dots">${dots}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--stone)">${doneSessions}/4</div>
+          ${clickable?'<div class="week-chevron">›</div>':''}
+        </div>
+      </div>`;
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// WEEK DETAIL
+// ══════════════════════════════════════════════════════
+function renderWeekDetail(weekIdx){
+  const week=PLAN[weekIdx];
+  document.getElementById('week-detail-title').textContent=`Semana ${week.week}`;
+  document.getElementById('week-detail-sub').textContent=week.title;
+  document.getElementById('week-phase-tag').innerHTML=phaseTag(week.phase);
+  const weekMins=getWeekMinutes(weekIdx);
+  const weekDplus=getWeekDplus(weekIdx);
+  document.getElementById('week-meta-display').innerHTML=`
+    <div class="meta-chip">📏 Vol: <strong>${week.vol}</strong></div>
+    <div class="meta-chip">⛰ D+: <strong>${week.dplus}</strong></div>
+    <div class="meta-chip">⏱ TEM: <strong>${week.tem}</strong></div>
+    ${weekMins?`<div class="meta-chip">✅ Registrado: <strong>${fmtTime(weekMins)} · ${weekDplus}m D+</strong></div>`:''}
+    <div class="meta-chip" style="flex-basis:100%;color:var(--stone)">🎯 ${week.focus}</div>`;
+  document.getElementById('week-complete-banner').classList.toggle('show',isWeekComplete(weekIdx));
+
+  const sch=getWeekSchedule(weekIdx);
+  const container=document.getElementById('sessions-list');
+  container.innerHTML='';
+  week.sessions.forEach(session=>{
+    const log=state.logs[session.id]||{};
+    const isDone=log.done||false;
+    const isBike=log.isBike||false;
+    const canSwap=BIKE_SWAPPABLE.includes(session.type);
+    const bikeData=canSwap?BIKE_SESSION[session.type]:null;
+    const active=(isBike&&bikeData)?{...session,...bikeData,type:'bike'}:session;
+    const dayIdx=sch[session.id];
+    const dayLabel=dayIdx!==undefined?DAYS_FULL[dayIdx]:(session.day);
+
+    const swapBar=canSwap?`
+      <div class="swap-bar">
+        <span style="font-size:11px;color:var(--stone);letter-spacing:1px;text-transform:uppercase;align-self:center;flex-shrink:0">Tipo:</span>
+        <button class="swap-btn ${!isBike?'active-trail':''}" onclick="event.stopPropagation();setSessionMode('${session.id}',false,${weekIdx})">🏔 Trail</button>
+        <button class="swap-btn ${isBike?'active-bike':''}" onclick="event.stopPropagation();setSessionMode('${session.id}',true,${weekIdx})">🚴 Bici</button>
+      </div>`:'';
+
+    const savedHTML=isDone?`
+      <div class="saved-log visible" id="saved-${session.id}">
+        <div class="saved-row"><span>Tipo</span><strong>${isBike?'🚴 Bici':'🏔 Trail'}</strong></div>
+        <div class="saved-row"><span>Distancia</span><strong>${log.km||'—'} km</strong></div>
+        <div class="saved-row"><span>D+</span><strong>${log.dplus||'—'} m</strong></div>
+        <div class="saved-row"><span>Tiempo</span><strong>${log.minutes?fmtTime(parseInt(log.minutes)):'—'}</strong></div>
+        <div class="saved-row"><span>Sensación</span><span>${log.feeling||'—'}</span></div>
+        ${log.notes?`<div class="saved-notes">"${log.notes}"</div>`:''}
+      </div>`:`<div class="saved-log" id="saved-${session.id}"></div>`;
+
+    container.innerHTML+=`
+      <div class="session-card ${isDone?'done':''} ${isBike?'is-bike':''}" id="card-${session.id}">
+        <div class="session-header" onclick="toggleDetail('${session.id}')">
+          <div class="session-day-label">${dayLabel.substring(0,3)}</div>
+          <div class="session-info">
+            <div class="session-name" style="color:${isDone?'var(--accent2)':'var(--summit)'}">${isBike?'🚴 ':''}${active.name}</div>
+            <div class="session-chips">
+              <span class="chip chip-km">📏 ${active.km} km</span>
+              <span class="chip chip-d">⛰ ${active.dplus}</span>
+              <span class="chip chip-z">${active.zones}</span>
+            </div>
+          </div>
+          <button class="check-btn ${isDone?'done':''}" id="check-${session.id}"
+            onclick="event.stopPropagation();toggleDone('${session.id}',${weekIdx})">${isDone?'✓':'○'}</button>
+        </div>
+        ${swapBar}
+        <div class="session-detail" id="detail-${session.id}">
+          <p class="session-desc-text">${active.desc}</p>
+          ${active.tip?`<div class="session-tip">💡 ${active.tip}</div>`:''}
+          <div class="log-section">
+            <div class="log-title">📝 Registrar sesión</div>
+            <div class="log-row-3">
+              <div class="log-input-group">
+                <div class="log-label">${isBike?'Km bici':'Km reales'}</div>
+                <input type="number" step="0.1" class="log-input" id="inp-km-${session.id}" placeholder="${active.km}" value="${log.km||''}" onclick="event.stopPropagation()">
+              </div>
+              <div class="log-input-group">
+                <div class="log-label">D+ (m)</div>
+                <input type="number" step="10" class="log-input" id="inp-d-${session.id}" placeholder="—" value="${log.dplus||''}" onclick="event.stopPropagation()">
+              </div>
+              <div class="log-input-group">
+                <div class="log-label">Tiempo (min)</div>
+                <input type="number" step="1" class="log-input" id="inp-min-${session.id}" placeholder="90" value="${log.minutes||''}" onclick="event.stopPropagation()">
+              </div>
+            </div>
+            <div class="log-title" style="margin-top:8px">Sensación</div>
+            <div class="feeling-row" id="feeling-row-${session.id}">
+              ${['😴','😐','🙂','😄','🔥'].map(e=>`<button class="feeling-btn ${log.feeling===e?'selected':''}" onclick="event.stopPropagation();selectFeeling('${session.id}','${e}')">${e}</button>`).join('')}
+            </div>
+            <textarea class="log-textarea" id="inp-notes-${session.id}" rows="2" placeholder="Notas de la sesión..." onclick="event.stopPropagation()">${log.notes||''}</textarea>
+            <button class="save-btn" onclick="event.stopPropagation();saveLog('${session.id}',${weekIdx})">Guardar sesión</button>
+          </div>
+          ${savedHTML}
+        </div>
+      </div>`;
+  });
+}
+
+function toggleDetail(id){
+  document.getElementById('detail-'+id).classList.toggle('open');
+}
+
+function selectFeeling(id,emoji){
+  document.getElementById('feeling-row-'+id).querySelectorAll('.feeling-btn').forEach(b=>{
+    b.classList.toggle('selected',b.textContent===emoji);
+  });
+  if(!state.logs[id]) state.logs[id]={};
+  state.logs[id]._tempFeeling=emoji;
+}
+
+function saveLog(id,weekIdx){
+  const km=document.getElementById('inp-km-'+id).value;
+  const dplus=document.getElementById('inp-d-'+id).value;
+  const mins=document.getElementById('inp-min-'+id).value;
+  const notes=document.getElementById('inp-notes-'+id).value;
+  const feeling=state.logs[id]?._tempFeeling||state.logs[id]?.feeling||'';
+  if(!state.logs[id]) state.logs[id]={};
+  state.logs[id]={...state.logs[id],km:km||null,dplus:dplus||null,minutes:mins||null,notes:notes||'',feeling,done:true,timestamp:new Date().toISOString()};
+  delete state.logs[id]._tempFeeling;
+  saveState();
+  renderWeekDetail(weekIdx);
+  renderDashboard();
+  setTimeout(()=>{ const d=document.getElementById('detail-'+id); if(d) d.classList.add('open'); },50);
+  showToast('✓ Sesión guardada');
+}
+
+function toggleDone(id,weekIdx){
+  if(!state.logs[id]) state.logs[id]={};
+  const wasDone=state.logs[id].done;
+  state.logs[id].done=!wasDone;
+  if(!wasDone) state.logs[id].timestamp=new Date().toISOString();
+  saveState();
+  renderWeekDetail(weekIdx);
+  renderDashboard();
+  if(!wasDone){ showToast('¡Sesión completada! 🎉'); setTimeout(()=>{ const d=document.getElementById('detail-'+id); if(d) d.classList.add('open'); },50); }
+}
+
+function setSessionMode(id,toBike,weekIdx){
+  if(!state.logs[id]) state.logs[id]={};
+  state.logs[id].isBike=toBike;
+  if(state.logs[id].done){ state.logs[id].done=false; state.logs[id].km=null; state.logs[id].dplus=null; state.logs[id].minutes=null; }
+  saveState();
+  renderWeekDetail(weekIdx);
+  renderDashboard();
+  setTimeout(()=>{ const d=document.getElementById('detail-'+id); if(d) d.classList.add('open'); },50);
+  showToast(toBike?'🚴 Cambiado a bici':'🏔 Cambiado a trail');
+}
+
+// ══════════════════════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════════════════════
+let calWeekIdx=0;
+
+function renderCal(){
+  const week=PLAN[calWeekIdx];
+  document.getElementById('cal-week-title').textContent=`Semana ${calWeekIdx+1} — ${week.title}`;
+  const sch=getWeekSchedule(calWeekIdx);
+  // Build map: dayIdx -> session
+  const dayToSession={};
+  week.sessions.forEach(s=>{ const d=sch[s.id]; if(d!==undefined) dayToSession[d]=s; });
+
+  const grid=document.getElementById('cal-grid');
+  grid.innerHTML='';
+
+  // Get start date of this week
+  let weekStartDate=null;
+  if(state.startDate){
+    const sd=new Date(state.startDate);
+    sd.setDate(sd.getDate()+calWeekIdx*7);
+    // Adjust to Monday of that week
+    const dow=sd.getDay(); // 0=Sun
+    const diffToMon=dow===0?-6:1-dow;
+    sd.setDate(sd.getDate()+diffToMon);
+    weekStartDate=sd;
+  }
+
+  DAYS_OF_WEEK.forEach((dayLabel,dayIdx)=>{
+    const sess=dayToSession[dayIdx];
+    const log=sess?state.logs[sess.id]:null;
+    const isDone=log?.done||false;
+    const isBike=log?.isBike||false;
+    const isTraining=state.trainingDays.includes(dayIdx);
+
+    let dateStr='';
+    if(weekStartDate){
+      const d=new Date(weekStartDate); d.setDate(d.getDate()+dayIdx);
+      dateStr=`${d.getDate()}/${d.getMonth()+1}`;
+    }
+
+    let sessionHTML='<div class="cal-empty">Descanso</div>';
+    if(sess){
+      const bikeData=isBike&&BIKE_SWAPPABLE.includes(sess.type)?BIKE_SESSION[sess.type]:null;
+      const activeName=bikeData?bikeData.name:sess.name;
+      const typeColor=SESSION_TYPE_COLORS[isBike?'bike':sess.type]||'#C4A882';
+      sessionHTML=`
+        <div class="cal-pill" style="background:${typeColor}18;border:1px solid ${typeColor}40">
+          <span style="flex:1;font-size:13px">${isBike?'🚴 ':''}${activeName}</span>
+          ${isDone?'<span style="color:var(--accent2);font-size:14px">✓</span>':''}
+        </div>
+        <button class="cal-move-btn" onclick="openMoveModal(${calWeekIdx},'${sess.id}')">Mover</button>`;
+    }
+
+    grid.innerHTML+=`
+      <div class="cal-day-row ${sess?'has-session':''}" style="${isTraining&&!sess?'border-color:rgba(255,255,255,0.12);background:rgba(255,255,255,0.015)':''}">
+        <div class="cal-day-label">${dayLabel}</div>
+        <div class="cal-day-date" style="font-size:10px;color:var(--stone)">${dateStr}</div>
+        <div class="cal-session-pill">${sessionHTML}</div>
+      </div>`;
+  });
+}
+
+function calPrevWeek(){ if(calWeekIdx>0){ calWeekIdx--; renderCal(); } }
+function calNextWeek(){ if(calWeekIdx<7){ calWeekIdx++; renderCal(); } }
+
+// MOVE MODAL
+let moveModalData={weekIdx:null,sessionId:null};
+
+function openMoveModal(weekIdx,sessionId){
+  moveModalData={weekIdx,sessionId};
+  const week=PLAN[weekIdx];
+  const sess=week.sessions.find(s=>s.id===sessionId);
+  document.getElementById('modal-session-name').textContent=sess?sess.name:'Sesión';
+  const sch=getWeekSchedule(weekIdx);
+  // Map of occupied days (excluding current session)
+  const occupiedDays=new Set();
+  week.sessions.forEach(s=>{ if(s.id!==sessionId&&sch[s.id]!==undefined) occupiedDays.add(sch[s.id]); });
+  const currentDay=sch[sessionId];
+
+  const btnsEl=document.getElementById('modal-day-buttons');
+  btnsEl.innerHTML=DAYS_FULL.map((d,i)=>{
+    const occupied=occupiedDays.has(i);
+    const isCurrent=i===currentDay;
+    return `<button class="modal-day-btn ${occupied?'occupied':''}" ${occupied?'disabled':''}
+      onclick="${occupied?'':'moveSesionToDay('+i+')'}" >
+      ${d} ${isCurrent?'<span style="color:var(--accent);font-size:12px">← actual</span>':''}
+      ${occupied?'<span style="color:var(--stone);font-size:11px">ocupado</span>':''}
+    </button>`;
+  }).join('');
+  document.getElementById('move-modal').classList.add('open');
+}
+
+function moveSesionToDay(dayIdx){
+  const {weekIdx,sessionId}=moveModalData;
+  setSessionDay(weekIdx,sessionId,dayIdx);
+  document.getElementById('move-modal').classList.remove('open');
+  renderCal();
+  if(currentTab==='home') renderDashboard();
+  showToast(`✓ Sesión movida a ${DAYS_FULL[dayIdx]}`);
+}
+
+function closeMoveModal(e){
+  if(e.target===document.getElementById('move-modal'))
+    document.getElementById('move-modal').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════════════
+// STATS
+// ══════════════════════════════════════════════════════
+function renderStats(){
+  // Total time
+  document.getElementById('s-total-hours').textContent=fmtTime(getTotalMinutes());
+  // Trail
+  document.getElementById('s-trail-km').textContent=Math.round(getTotalKm(false))+' km';
+  document.getElementById('s-trail-d').textContent=getTotalDplus(false)+' m';
+  document.getElementById('s-trail-sess').textContent=getSessionCount(false);
+  document.getElementById('s-trail-hours').textContent=fmtTime(getTotalMinutes(false));
+  // Bike
+  document.getElementById('s-bike-km').textContent=Math.round(getTotalKm(true))+' km';
+  document.getElementById('s-bike-d').textContent=getTotalDplus(true)+' m';
+  document.getElementById('s-bike-sess').textContent=getSessionCount(true);
+  document.getElementById('s-bike-hours').textContent=fmtTime(getTotalMinutes(true));
+
+  // Chart
+  const maxD=Math.max(...PLAN.map((_,i)=>getWeekDplus(i)),1);
+  const cw=getWeekNumber();
+  document.getElementById('chart-bars').innerHTML=PLAN.map((week,i)=>{
+    const dp=getWeekDplus(i); const pct=Math.round((dp/maxD)*100);
+    return `<div class="chart-bar-wrap">
+      <div class="chart-bar ${dp>0?'has-data':''} ${(i+1)===cw?'current-week':''}" style="height:${Math.max(2,pct)}%" title="S${i+1}: ${dp}m"></div>
+      <div class="chart-label">S${i+1}</div></div>`;
+  }).join('');
+
+  // History
+  const histEl=document.getElementById('history-list');
+  const done=[];
+  PLAN.forEach(week=>week.sessions.forEach(sess=>{
+    const log=state.logs[sess.id];
+    if(log?.done) done.push({sess,log,week});
+  }));
+  done.sort((a,b)=>new Date(b.log.timestamp)-new Date(a.log.timestamp));
+  if(!done.length){
+    histEl.innerHTML=`<div class="empty-state"><div class="empty-icon">🏔</div><div class="empty-text">Todavía no tienes sesiones completadas.<br>¡Empieza a entrenar!</div></div>`;
+    return;
+  }
+  histEl.innerHTML=done.map(({sess,log,week})=>{
+    const isBike=log.isBike||false;
+    const dot=isBike?'#A78BFA':(SESSION_TYPE_COLORS[sess.type]||'#C4A882');
+    const name=isBike&&BIKE_SESSION[sess.type]?BIKE_SESSION[sess.type].name:sess.name;
+    return `<div class="history-item">
+      <div class="history-dot" style="background:${dot}"></div>
+      <div class="history-info">
+        <div class="history-name">${isBike?'🚴 ':''}${name}</div>
+        <div class="history-detail">S${week.week} · ${log.feeling||''} ${log.minutes?'· '+fmtTime(parseInt(log.minutes)):''}</div>
+      </div>
+      <div class="history-meta">
+        <div class="history-km">${log.km?log.km+' km':'—'}</div>
+        <div class="history-d">${log.dplus?log.dplus+'m D+':''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+</script>
+</body>
+</html>
